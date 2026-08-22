@@ -20,8 +20,8 @@ import { ProductModel } from "../modules/products/models/product.model";
 import { ReviewModel } from "../modules/reviews/models/review.model";
 
 const MONGODB_URL = process.env.MONGODB_URL ?? "mongodb://127.0.0.1:27017/master-mart";
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@master-mart.com";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@mastermart.local";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "ChangeMe_Admin1";
 
 type LegacyProduct = {
   id: string;
@@ -70,11 +70,16 @@ async function seedCatalog(): Promise<Map<string, string>> {
 
   let created = 0;
   let skipped = 0;
+  let imagesUpdated = 0;
 
   for (const p of data.products) {
     let slug = generateSlug(p.nameEn) || `product-${p.id}`;
     const existing = await ProductModel.findOne({ slug }).lean();
     if (existing) {
+      if (existing.image !== p.image) {
+        await ProductModel.updateOne({ _id: existing._id }, { $set: { image: p.image } });
+        imagesUpdated++;
+      }
       legacyToNewId.set(p.id, String(existing._id));
       skipped++;
       continue;
@@ -104,7 +109,9 @@ async function seedCatalog(): Promise<Map<string, string>> {
     legacyToNewId.set(p.id, String(doc._id));
     created++;
   }
-  console.log(`[seed] Products: ${created} created, ${skipped} already existed.`);
+  console.log(
+    `[seed] Products: ${created} created, ${skipped} already existed, ${imagesUpdated} images updated.`
+  );
 
   let reviewsCreated = 0;
   for (const r of data.reviews) {
@@ -148,7 +155,9 @@ async function seedAdmin(): Promise<void> {
   const existing = await db.collection("user").findOne({ email: ADMIN_EMAIL });
   if (existing) {
     if (existing.role !== "admin") {
-      await db.collection("user").updateOne({ email: ADMIN_EMAIL }, { $set: { role: "admin" } });
+      await db
+        .collection("user")
+        .updateOne({ email: ADMIN_EMAIL }, { $set: { role: "admin" } });
       console.log(`[seed] Promoted existing user ${ADMIN_EMAIL} to admin.`);
     } else {
       console.log(`[seed] Admin user ${ADMIN_EMAIL} already exists.`);
@@ -174,7 +183,9 @@ async function seedAdmin(): Promise<void> {
     body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD, name: "Store Admin" },
   });
   // role has input:false (unsettable from any signup payload) — promote directly.
-  await db.collection("user").updateOne({ email: ADMIN_EMAIL }, { $set: { role: "admin" } });
+  await db
+    .collection("user")
+    .updateOne({ email: ADMIN_EMAIL }, { $set: { role: "admin" } });
   console.log(`[seed] Admin user created: ${ADMIN_EMAIL}`);
   await client.close();
 }

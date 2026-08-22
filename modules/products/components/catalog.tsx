@@ -197,8 +197,8 @@ export function Catalog({ products }: { products: Product[] }) {
           </Card>
         ) : (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-            {filtered.map((p) => (
-              <ProductCard key={p._id} product={p} />
+            {filtered.map((p, index) => (
+              <ProductCard key={p._id} product={p} loading={index < 4 ? "eager" : undefined} />
             ))}
           </div>
         )}

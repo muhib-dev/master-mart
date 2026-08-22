@@ -12,7 +12,13 @@ import { useCart } from "@/modules/orders/hooks/use-cart";
 import { formatTaka } from "@/utils/format-currency";
 import type { Product } from "../types/product.types";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  loading,
+}: {
+  product: Product;
+  loading?: "lazy" | "eager";
+}) {
   const { lang, dict } = useLanguage();
   const { addToCart, removeFromCart, getQuantity } = useCart();
 
@@ -54,6 +60,7 @@ export function ProductCard({ product }: { product: Product }) {
           src={product.image}
           alt={name}
           className="object-cover transition-transform duration-300 group-hover:scale-105"
+          loading={loading}
         />
       </Link>
 
