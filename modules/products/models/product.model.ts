@@ -30,7 +30,7 @@ const ProductSchema = new Schema<IProduct>(
     discountPrice: { type: Number, default: null, min: 0 },
     unitEn: { type: String, required: true, trim: true },
     unitBn: { type: String, required: true, trim: true },
-    rating: { type: Number, default: 4.5, min: 0, max: 5 },
+    rating: { type: Number, default: 0, min: 0, max: 5 },
     image: { type: String, required: true },
     stock: { type: Number, required: true, min: 0, default: 0 },
     isVeg: { type: Boolean, default: false },

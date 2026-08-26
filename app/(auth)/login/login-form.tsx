@@ -19,6 +19,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { signIn } from "@/lib/auth-client";
+import { safeAdminPath } from "@/lib/safe-admin-path";
 import { siteConfig } from "@/core/config";
 
 const loginSchema = z.object({
@@ -46,8 +47,7 @@ function LoginFormInner() {
       toast.error(error.message ?? "Invalid email or password");
       return;
     }
-    const next = searchParams.get("next");
-    router.push(next && next.startsWith("/") ? (next as "/admin") : "/admin");
+    router.push(safeAdminPath(searchParams.get("next")));
     router.refresh();
   };
 

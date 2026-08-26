@@ -55,7 +55,7 @@ const OrderSchema = new Schema<IOrder>(
     },
     paymentMethod: {
       type: String,
-      enum: ["cod", "bkash", "nagad", "card"],
+      enum: ["cod"],
       required: true,
       default: "cod",
     },
@@ -75,6 +75,7 @@ const OrderSchema = new Schema<IOrder>(
 
 OrderSchema.index({ createdAtUtc: -1 });
 OrderSchema.index({ status: 1, createdAtUtc: -1 });
+OrderSchema.index({ customerPhone: 1, createdAtUtc: -1 });
 
 export const OrderModel =
   (models.Order as mongoose.Model<IOrder>) ?? model<IOrder>("Order", OrderSchema, "Order");

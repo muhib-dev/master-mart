@@ -1,16 +1,9 @@
 import "server-only";
 import { phoneDisplay, siteConfig } from "@/core/config";
+import { escapeHtml } from "@/utils/escape-html";
 import type { Order } from "../types/order.types";
 
 const tk = siteConfig.commerce.currencySymbol;
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /** Printable HTML receipt — served by /api/invoice/[orderCode]. */
 export function buildPrintableInvoice(order: Order): string {

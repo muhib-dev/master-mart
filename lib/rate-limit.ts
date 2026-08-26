@@ -26,8 +26,24 @@ export async function assertRateLimit(
   bucket.count += 1;
 }
 
-export async function clientIp(): Promise<string> {
-  const h = await headers();
+/** Prefer the proxy-set client IP; never the first X-Forwarded-For hop (spoofable). */
+export function resolveClientIp(h: { get(name: string): string | null }): string {
+  const realIp = h.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
   const forwarded = h.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+  if (forwarded) {
+    const hops = forwarded
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const last = hops.at(-1);
+    if (last) return last;
+  }
+
+  return "unknown";
+}
+
+export async function clientIp(): Promise<string> {
+  return resolveClientIp(await headers());
 }

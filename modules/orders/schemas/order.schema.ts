@@ -17,7 +17,10 @@ export const placeOrderSchema = z.object({
     .max(100),
   paymentMethod: z.literal("cod").default("cod"),
   customerName: z.string().min(2).max(120),
-  customerPhone: z.string().min(6).max(20),
+  customerPhone: z
+    .string()
+    .trim()
+    .regex(/^01[0-9]{9}$/, "Enter a valid 11-digit mobile number (01XXXXXXXXX)"),
   customerAddress: z.string().min(5).max(500),
   customerEmail: z.email().optional().or(z.literal("")),
 });

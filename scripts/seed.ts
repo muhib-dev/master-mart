@@ -21,7 +21,7 @@ import { ReviewModel } from "../modules/reviews/models/review.model";
 
 const MONGODB_URL = process.env.MONGODB_URL ?? "mongodb://127.0.0.1:27017/master-mart";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@mastermart.local";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "ChangeMe_Admin1";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 type LegacyProduct = {
   id: string;

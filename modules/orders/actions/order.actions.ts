@@ -57,6 +57,35 @@ function generateOrderCode(): string {
   return `MM-${randomInt(100000, 999999)}`;
 }
 
+function cartFingerprint(items: { productId: string; quantity: number }[]): string {
+  return items
+    .map((item) => `${item.productId}:${item.quantity}`)
+    .sort()
+    .join("|");
+}
+
+function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code: unknown }).code === 11000
+  );
+}
+
+async function restoreStock(
+  entries: { productId: string; quantity: number }[]
+): Promise<void> {
+  await Promise.all(
+    entries.map((entry) =>
+      ProductModel.updateOne({ _id: entry.productId }, { $inc: { stock: entry.quantity } })
+    )
+  );
+}
+
+const DUPLICATE_WINDOW_MS = 10 * 60_000;
+const MAX_UNDELIVERED_PER_PHONE = 5;
+
 // ── Reads ───────────────────────────────────────────────────────────────────
 
 /** Admin-only lookup used by the printable invoice. */
@@ -105,16 +134,52 @@ export async function getRecentOrders(limit = 5): Promise<Order[]> {
 export async function placeOrder(input: unknown): Promise<ActionResult<Order>> {
   try {
     await assertRateLimit(`place-order:${await clientIp()}`, {
-      limit: 8,
-      windowMs: 60_000,
+      limit: 5,
+      windowMs: 10 * 60_000,
     });
     await connectDB();
-    const data = placeOrderSchema.parse(input);
+    const parsed = placeOrderSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new AppError(400, parsed.error.issues[0]?.message ?? "Invalid order");
+    }
+    const data = parsed.data;
 
     const wanted = new Map<string, number>();
     for (const item of data.items) {
       validateObjectId(item.productId, "product ID");
       wanted.set(item.productId, (wanted.get(item.productId) ?? 0) + item.quantity);
+    }
+
+    const fingerprint = cartFingerprint(
+      [...wanted.entries()].map(([productId, quantity]) => ({ productId, quantity }))
+    );
+    const duplicateSince = new Date(Date.now() - DUPLICATE_WINDOW_MS);
+    const recentOrders = await OrderModel.find({
+      customerPhone: data.customerPhone,
+      createdAtUtc: { $gte: duplicateSince },
+    })
+      .sort({ createdAtUtc: -1 })
+      .limit(20)
+      .lean();
+    const duplicate = recentOrders.find(
+      (order) => cartFingerprint(order.items) === fingerprint
+    );
+    if (duplicate) return ok(sanitizeOrder(duplicate));
+
+    await assertRateLimit(`place-order-phone:${data.customerPhone}`, {
+      limit: 3,
+      windowMs: 30 * 60_000,
+    });
+
+    const openCount = await OrderModel.countDocuments({
+      customerPhone: data.customerPhone,
+      status: { $ne: "delivered" },
+    });
+    if (openCount >= MAX_UNDELIVERED_PER_PHONE) {
+      throw new AppError(
+        429,
+        "Too many open orders for this number. Please wait until one is delivered."
+      );
     }
 
     const products = await ProductModel.find({ _id: { $in: [...wanted.keys()] } });
@@ -148,36 +213,59 @@ export async function placeOrder(input: unknown): Promise<ActionResult<Order>> {
         : commerce.deliveryFee;
     const total = subtotal + deliveryFee;
 
-    for (const item of items) {
-      const res = await ProductModel.updateOne(
-        { _id: item.productId, stock: { $gte: item.quantity } },
-        { $inc: { stock: -item.quantity } }
-      );
-      if (res.modifiedCount === 0) {
-        throw new AppError(409, `"${item.nameEn}" just sold out — please update your cart`);
+    const decremented: { productId: string; quantity: number }[] = [];
+    try {
+      for (const item of items) {
+        const res = await ProductModel.updateOne(
+          { _id: item.productId, stock: { $gte: item.quantity } },
+          { $inc: { stock: -item.quantity } }
+        );
+        if (res.modifiedCount === 0) {
+          throw new AppError(409, `"${item.nameEn}" just sold out — please update your cart`);
+        }
+        decremented.push({ productId: item.productId, quantity: item.quantity });
       }
+
+      let doc;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          doc = await OrderModel.create({
+            orderCode: generateOrderCode(),
+            items,
+            subtotal,
+            deliveryFee,
+            total,
+            status: "preparing",
+            paymentMethod: "cod",
+            paymentStatus: "pending",
+            etaMinutes: commerce.etaMinutes,
+            customerName: data.customerName,
+            customerPhone: data.customerPhone,
+            customerAddress: data.customerAddress,
+            customerEmail: data.customerEmail || undefined,
+          });
+          break;
+        } catch (error) {
+          if (isDuplicateKeyError(error) && attempt < 4) continue;
+          throw error;
+        }
+      }
+      if (!doc) throw new AppError(500, "Failed to place the order");
+
+      const order = sanitizeOrder(doc.toObject());
+      await sendOrderEmail(order);
+      revalidateOrder();
+      return ok(order);
+    } catch (error) {
+      if (decremented.length) {
+        try {
+          await restoreStock(decremented);
+        } catch (restoreError) {
+          console.error("Failed to restore stock after order error", restoreError);
+        }
+      }
+      throw error;
     }
-
-    const doc = await OrderModel.create({
-      orderCode: generateOrderCode(),
-      items,
-      subtotal,
-      deliveryFee,
-      total,
-      status: "preparing",
-      paymentMethod: "cod",
-      paymentStatus: "pending",
-      etaMinutes: commerce.etaMinutes,
-      customerName: data.customerName,
-      customerPhone: data.customerPhone,
-      customerAddress: data.customerAddress,
-      customerEmail: data.customerEmail || undefined,
-    });
-
-    const order = sanitizeOrder(doc.toObject());
-    await sendOrderEmail(order);
-    revalidateOrder();
-    return ok(order);
   } catch (error) {
     return fail(error, "Failed to place the order");
   }
