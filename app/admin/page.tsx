@@ -1,71 +1,82 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getAdminStats, StatsCards } from "@/modules/admin";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { PageHeader, StatsCards, getAdminStats, getLowStockProducts } from "@/modules/admin";
+import { getRecentOrders } from "@/modules/orders";
+import { formatTaka } from "@/utils/format-currency";
 
 export const metadata = { title: "Admin Overview" };
 
 export default async function AdminOverviewPage() {
-  const stats = await getAdminStats();
+  const [stats, recentOrders, lowStock] = await Promise.all([
+    getAdminStats(),
+    getRecentOrders(6),
+    getLowStockProducts(6),
+  ]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-black">Overview</h1>
-        <p className="text-sm text-muted-foreground">
-          Live storefront metrics, straight from the database.
-        </p>
-      </div>
+      <PageHeader
+        title="Overview"
+        description="Live storefront metrics, straight from the database."
+      />
 
       <StatsCards stats={stats} />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader>
-            <CardTitle>Orders</CardTitle>
-            <CardDescription>
-              {stats.activeOrders} active order{stats.activeOrders === 1 ? "" : "s"} waiting
-              on the pipeline.
-            </CardDescription>
+          <CardHeader className="flex-row items-center justify-between">
+            <CardTitle>Recent orders</CardTitle>
+            <Link href="/admin/orders" className="text-xs font-semibold text-primary hover:underline">
+              View all
+            </Link>
           </CardHeader>
           <CardContent>
-            <Button asChild size="sm">
-              <Link href="/admin/orders">
-                Manage orders <ArrowRight />
-              </Link>
-            </Button>
+            {recentOrders.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No orders yet.</p>
+            ) : (
+              <ul className="divide-y">
+                {recentOrders.map((order) => (
+                  <li key={order._id} className="flex items-center justify-between gap-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs font-bold">{order.orderCode}</p>
+                      <p className="truncate text-xs text-muted-foreground">{order.customerName}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs font-black">{formatTaka(order.total)}</p>
+                      <Badge variant="secondary" className="text-[10px]">
+                        {order.status.replaceAll("_", " ")}
+                      </Badge>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
+
         <Card>
-          <CardHeader>
-            <CardTitle>Products</CardTitle>
-            <CardDescription>
-              {stats.lowStockProducts} product{stats.lowStockProducts === 1 ? "" : "s"} low
-              on stock (≤5 left).
-            </CardDescription>
+          <CardHeader className="flex-row items-center justify-between">
+            <CardTitle>Low stock</CardTitle>
+            <Link href="/admin/products" className="text-xs font-semibold text-primary hover:underline">
+              Manage catalog
+            </Link>
           </CardHeader>
           <CardContent>
-            <Button asChild size="sm">
-              <Link href="/admin/products">
-                Manage catalog <ArrowRight />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Settings</CardTitle>
-            <CardDescription>
-              Payments, courier credentials and chat support.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild size="sm">
-              <Link href="/admin/settings">
-                Configure <ArrowRight />
-              </Link>
-            </Button>
+            {lowStock.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No products at or below 5 units.</p>
+            ) : (
+              <ul className="divide-y">
+                {lowStock.map((product) => (
+                  <li key={product._id} className="flex items-center justify-between gap-3 py-2.5">
+                    <p className="truncate text-sm font-semibold">{product.nameEn}</p>
+                    <Badge variant={product.stock === 0 ? "destructive" : "warning"}>
+                      {product.stock}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       </div>

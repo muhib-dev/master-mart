@@ -1,34 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { Bike, Languages, Lock, MapPin, Moon, Sun } from "lucide-react";
+import { Bike, Gift, Languages, Lock, MapPin, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
 import { CartSheet } from "@/modules/orders";
-import type { PublicPaymentOptions } from "@/modules/settings/types/setting.types";
+import type { CommerceSettings } from "@/modules/settings/types/setting.types";
+import { formatTaka } from "@/utils/format-currency";
 import { BrandLogo } from "./brand-logo";
 
-export function Header({ paymentOptions }: { paymentOptions: PublicPaymentOptions }) {
+export function Header({ commerce }: { commerce: CommerceSettings }) {
   const { lang, dict, toggleLang } = useLanguage();
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <>
-      {/* Promo strip */}
       <div className="bg-primary px-4 py-1.5 text-center text-[11px] font-semibold text-primary-foreground sm:text-xs">
         <span className="mx-auto flex flex-wrap items-center justify-center gap-1.5 sm:gap-3">
           <span className="flex items-center gap-1.5">
-            <Bike className="size-4 animate-bounce" />
+            <Bike className="size-4" />
             {dict.tagline}
           </span>
-          <span className="hidden opacity-60 sm:inline">|</span>
-          <span className="flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-[10px] font-black tracking-wide text-brand-foreground uppercase">
-            🎁{" "}
-            {lang === "en"
-              ? "FREE Delivery on ৳1000+"
-              : "৳১০০০+ অর্ডারে ফ্রি ডেলিভারি (৳৮০ ছাড়)"}
-          </span>
+          {commerce.freeDeliveryEnabled && (
+            <>
+              <span className="hidden opacity-60 sm:inline">|</span>
+              <span className="flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-[10px] font-black tracking-wide text-brand-foreground uppercase">
+                <Gift className="size-3" />
+                {lang === "en"
+                  ? `Free delivery on ${formatTaka(commerce.freeDeliveryThreshold, lang)}+`
+                  : `${formatTaka(commerce.freeDeliveryThreshold, lang)}+ অর্ডারে ফ্রি ডেলিভারি`}
+              </span>
+            </>
+          )}
         </span>
       </div>
 
@@ -75,7 +79,7 @@ export function Header({ paymentOptions }: { paymentOptions: PublicPaymentOption
               <Moon className="dark:hidden" />
             </Button>
 
-            <CartSheet paymentOptions={paymentOptions} />
+            <CartSheet />
           </div>
         </div>
       </header>

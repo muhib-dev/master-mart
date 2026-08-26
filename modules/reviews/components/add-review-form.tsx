@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2, Star } from "lucide-react";
@@ -23,9 +22,14 @@ const reviewFormSchema = z.object({
 
 type ReviewFormValues = z.infer<typeof reviewFormSchema>;
 
-export function AddReviewForm({ productId }: { productId: string }) {
+export function AddReviewForm({
+  productId,
+  onSuccess,
+}: {
+  productId: string;
+  onSuccess?: () => void;
+}) {
   const { dict } = useLanguage();
-  const router = useRouter();
   const [hovered, setHovered] = useState(0);
 
   const form = useForm<ReviewFormValues>({
@@ -37,9 +41,11 @@ export function AddReviewForm({ productId }: { productId: string }) {
     mutationFn: (values: ReviewFormValues) => createReview({ productId, ...values }),
     onSuccess: (result) => {
       if (!result.success) return toast.error(result.error);
-      toast.success(dict.submitReview + " ✓");
+      toast.success(
+        dict.reviewPending ?? "Thanks — your review will appear once approved"
+      );
       form.reset();
-      router.refresh(); // pull the freshly revalidated static page
+      onSuccess?.();
     },
     onError: () => toast.error("Something went wrong"),
   });

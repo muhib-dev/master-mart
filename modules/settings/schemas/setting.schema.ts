@@ -7,22 +7,16 @@ export const chatSupportSchema = z.object({
   whatsappMessage: z.string().max(300),
 });
 
-export const bkashSchema = z.object({
-  appKey: z.string().max(200),
-  secretKey: z.string().max(200),
-  username: z.string().max(200),
-  password: z.string().max(200),
-  isEnabled: z.boolean(),
-  isCoDEnabled: z.boolean(),
-});
+export const commerceSchema = z
+  .object({
+    deliveryFee: z.number().int().min(0).max(10_000),
+    freeDeliveryEnabled: z.boolean(),
+    freeDeliveryThreshold: z.number().int().min(0).max(1_000_000),
+    etaMinutes: z.number().int().min(1).max(1440),
+  })
+  .refine((data) => !data.freeDeliveryEnabled || data.freeDeliveryThreshold >= 1, {
+    message: "Set a free-delivery threshold of at least ৳1, or turn free delivery off",
+    path: ["freeDeliveryThreshold"],
+  });
 
-export const deliverySchema = z.object({
-  activeService: z.enum(["pathao", "steadfast", "none"]),
-  pathaoStoreId: z.string().max(200),
-  pathaoClientId: z.string().max(200),
-  pathaoClientSecret: z.string().max(200),
-  pathaoUsername: z.string().max(200),
-  pathaoPassword: z.string().max(200),
-  steadfastApiKey: z.string().max(200),
-  steadfastSecretKey: z.string().max(200),
-});
+export type CommerceFormValues = z.infer<typeof commerceSchema>;

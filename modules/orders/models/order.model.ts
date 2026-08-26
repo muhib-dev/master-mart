@@ -17,16 +17,10 @@ export interface IOrder extends mongoose.Document {
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   etaMinutes: number;
-  stepProgress: number;
   customerName: string;
   customerPhone: string;
   customerAddress: string;
   customerEmail?: string;
-  courierTrackingId?: string;
-  courierTrackingUrl?: string;
-  driverName?: string;
-  driverPhone?: string;
-  driverPhoto?: string;
   createdAtUtc: Date;
   updatedAtUtc: Date;
 }
@@ -63,6 +57,7 @@ const OrderSchema = new Schema<IOrder>(
       type: String,
       enum: ["cod", "bkash", "nagad", "card"],
       required: true,
+      default: "cod",
     },
     paymentStatus: {
       type: String,
@@ -70,16 +65,10 @@ const OrderSchema = new Schema<IOrder>(
       default: "pending",
     },
     etaMinutes: { type: Number, default: 10 },
-    stepProgress: { type: Number, default: 10, min: 0, max: 100 },
     customerName: { type: String, required: true, trim: true },
     customerPhone: { type: String, required: true, trim: true },
     customerAddress: { type: String, required: true, trim: true },
     customerEmail: { type: String, trim: true },
-    courierTrackingId: { type: String },
-    courierTrackingUrl: { type: String },
-    driverName: { type: String },
-    driverPhone: { type: String },
-    driverPhoto: { type: String },
   },
   { timestamps: { createdAt: "createdAtUtc", updatedAt: "updatedAtUtc" } }
 );

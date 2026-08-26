@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,8 +30,8 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {quantity === 0 ? (
-        <Button size="lg" onClick={handleAdd}>
-          <Plus /> {dict.addToCart} — {formatTaka(product.discountPrice ?? product.price, lang)}
+        <Button size="lg" className="w-full" onClick={handleAdd}>
+          <Plus /> {dict.addToCart} {formatTaka(product.discountPrice ?? product.price, lang)}
         </Button>
       ) : (
         <>
@@ -57,7 +57,8 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
             </Button>
           </div>
           <Button variant="outline" size="lg" onClick={() => setOpen(true)}>
-            {dict.cartHeader} →
+            {dict.cartHeader}
+            <ArrowRight />
           </Button>
         </>
       )}

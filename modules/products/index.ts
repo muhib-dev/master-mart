@@ -13,3 +13,6 @@ export { ProductCard } from "./components/product-card";
 export { Catalog } from "./components/catalog";
 export { ProductFormDialog } from "./components/product-form-dialog";
 export { ProductPurchasePanel } from "./components/product-purchase-panel";
+export { ProductGallery } from "./components/product-gallery";
+export { ProductInfoTabs } from "./components/product-info-tabs";
+export { RelatedProducts } from "./components/related-products";

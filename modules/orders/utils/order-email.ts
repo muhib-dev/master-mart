@@ -54,19 +54,9 @@ function buildInvoiceHtml(order: Order): string {
           নাম: ${order.customerName}<br/>
           ফোন: ${order.customerPhone}<br/>
           ঠিকানা: ${order.customerAddress}<br/>
-          পেমেন্ট মাধ্যম: ${order.paymentMethod.toUpperCase()}<br/>
+          পেমেন্ট মাধ্যম: Cash on Delivery<br/>
           পেমেন্ট স্ট্যাটাস: <span style="color: ${order.paymentStatus === "success" ? "#16a34a" : "#ea580c"}; font-weight: bold;">${order.paymentStatus.toUpperCase()}</span>
         </div>
-        ${
-          order.courierTrackingId
-            ? `
-          <div style="border: 2px dashed #059669; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px;">
-            <p style="margin: 0 0 5px 0; color: #059669; font-weight: bold;">📦 Steadfast Courier Dispatch</p>
-            <p style="margin: 0; font-size: 14px;">ট্র্যাকিং আইডি: <strong>${order.courierTrackingId}</strong></p>
-            ${order.courierTrackingUrl ? `<a href="${order.courierTrackingUrl}" style="display: inline-block; margin-top: 10px; background-color: #059669; color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; font-size: 13px;">অনলাইন ডেলিভারি ট্র্যাকিং করুন</a>` : ""}
-          </div>`
-            : ""
-        }
         <p style="text-align: center; color: #64748b; font-size: 12px; margin-top: 30px; border-top: 1px solid #f1f5f9; padding-top: 15px;">
           এটি একটি স্বয়ংক্রিয়ভাবে জেনারেট হওয়া ইনভয়েস। যোগাযোগ: ${siteConfig.contact.email} | ${phoneDisplay}
         </p>
@@ -83,7 +73,7 @@ export async function sendOrderEmail(order: Order): Promise<void> {
   }
   await sendMail({
     to: order.customerEmail,
-    subject: `🛒 ${siteConfig.name} - Order Confirmed! (Invoice #${order.orderCode})`,
+    subject: `${siteConfig.name} - Order Confirmed! (Invoice #${order.orderCode})`,
     html: buildInvoiceHtml(order),
   });
 }

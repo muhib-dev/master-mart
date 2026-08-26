@@ -50,6 +50,20 @@ export async function getProductSlugs(): Promise<string[]> {
   return docs.map((d) => d.slug as string);
 }
 
+/** Same-category products for the detail-page rail. */
+export async function getRelatedProducts(
+  category: string,
+  excludeId: string,
+  limit = 6
+): Promise<Product[]> {
+  await connectDB();
+  const docs = await ProductModel.find({ category, _id: { $ne: excludeId } })
+    .sort({ rating: -1 })
+    .limit(Math.min(12, limit))
+    .lean();
+  return toPlain<Product[]>(docs);
+}
+
 /** Admin list. Authenticated, paginated, searchable. */
 export async function getProducts(
   options: PaginationOptions = {}

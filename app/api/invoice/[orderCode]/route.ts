@@ -1,14 +1,15 @@
 import { AppError } from "@/core/errors";
+import { requireRole } from "@/lib/auth-guards";
 import { getOrderByCode } from "@/modules/orders";
-// Server-only util import (not in the barrel — it never crosses to a client).
 import { buildPrintableInvoice } from "@/modules/orders/utils/invoice-html";
 
-/** Printable HTML receipt. Public by capability — the order code is unguessable. */
+/** Printable HTML receipt. Admin-only — customer PII. */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ orderCode: string }> }
 ) {
   try {
+    await requireRole("admin");
     const { orderCode } = await params;
     const order = await getOrderByCode(decodeURIComponent(orderCode));
     return new Response(buildPrintableInvoice(order), {

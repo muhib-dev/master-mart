@@ -2,10 +2,11 @@
 
 import { connectDB } from "@/core/db/connect";
 import { requireRole } from "@/lib/auth-guards";
-// Server-only model imports — deliberate exception to the client-safe barrels.
+import { toPlain } from "@/utils/to-plain";
 import { OrderModel } from "@/modules/orders/models/order.model";
 import { ProductModel } from "@/modules/products/models/product.model";
 import { ReviewModel } from "@/modules/reviews/models/review.model";
+import type { Product } from "@/modules/products/types/product.types";
 
 export type AdminStats = {
   totalOrders: number;
@@ -15,9 +16,9 @@ export type AdminStats = {
   totalProducts: number;
   lowStockProducts: number;
   totalReviews: number;
+  pendingReviews: number;
 };
 
-/** Dashboard metrics. Authenticated, computed in the database. */
 export async function getAdminStats(): Promise<AdminStats> {
   await requireRole("admin");
   await connectDB();
@@ -30,6 +31,7 @@ export async function getAdminStats(): Promise<AdminStats> {
     totalProducts,
     lowStockProducts,
     totalReviews,
+    pendingReviews,
   ] = await Promise.all([
     OrderModel.countDocuments({}),
     OrderModel.countDocuments({ status: { $ne: "delivered" } }),
@@ -39,7 +41,8 @@ export async function getAdminStats(): Promise<AdminStats> {
     ]),
     ProductModel.countDocuments({}),
     ProductModel.countDocuments({ stock: { $lte: 5 } }),
-    ReviewModel.countDocuments({}),
+    ReviewModel.countDocuments({ $or: [{ status: "approved" }, { status: { $exists: false } }] }),
+    ReviewModel.countDocuments({ status: "pending" }),
   ]);
 
   return {
@@ -50,5 +53,16 @@ export async function getAdminStats(): Promise<AdminStats> {
     totalProducts,
     lowStockProducts,
     totalReviews,
+    pendingReviews,
   };
+}
+
+export async function getLowStockProducts(limit = 6): Promise<Product[]> {
+  await requireRole("admin");
+  await connectDB();
+  const docs = await ProductModel.find({ stock: { $lte: 5 } })
+    .sort({ stock: 1 })
+    .limit(Math.min(20, limit))
+    .lean();
+  return toPlain<Product[]>(docs);
 }

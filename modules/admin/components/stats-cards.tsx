@@ -44,8 +44,8 @@ export function StatsCards({ stats }: { stats: AdminStats }) {
       accent: "text-rose-600 bg-rose-500/10",
     },
     {
-      label: "Customer reviews",
-      value: String(stats.totalReviews),
+      label: "Reviews pending",
+      value: String(stats.pendingReviews),
       icon: MessageSquareText,
       accent: "text-teal-600 bg-teal-500/10",
     },

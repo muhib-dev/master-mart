@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Info, Minus, Plus, ShieldCheck, ShoppingBag, Timer, Truck } from "lucide-react";
+import {
+  Info,
+  Minus,
+  PartyPopper,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Timer,
+  Truck,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,11 +24,10 @@ import { Separator } from "@/components/ui/separator";
 import { SmartImage } from "@/components/shared/smart-image";
 import { useLanguage } from "@/hooks/use-language";
 import { formatTaka } from "@/utils/format-currency";
-import type { PublicPaymentOptions } from "@/modules/settings/types/setting.types";
 import { useCart } from "../hooks/use-cart";
 import { CheckoutDialog } from "./checkout-dialog";
 
-export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOptions }) {
+export function CartSheet() {
   const { lang, dict } = useLanguage();
   const {
     items,
@@ -31,12 +39,22 @@ export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOpt
     subtotal,
     deliveryFee,
     total,
-    freeDeliveryThreshold,
-    baseDeliveryFee,
+    commerce,
   } = useCart();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
-  const freeProgress = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
+  const {
+    freeDeliveryEnabled,
+    freeDeliveryThreshold,
+    deliveryFee: baseDeliveryFee,
+    etaMinutes,
+  } = commerce;
+  const freeProgress =
+    freeDeliveryEnabled && freeDeliveryThreshold > 0
+      ? Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100))
+      : 0;
+  const etaLow = Math.max(1, etaMinutes - 2);
+  const etaHigh = etaMinutes + 2;
 
   return (
     <>
@@ -74,36 +92,40 @@ export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOpt
               </div>
             ) : (
               <>
-                {/* Free delivery progress */}
-                <div className="rounded-xl border border-primary/20 bg-card p-3.5">
-                  <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
-                    <span className="flex items-center gap-1.5">
-                      <Truck className="size-4 text-primary" />
-                      {subtotal >= freeDeliveryThreshold
-                        ? lang === "en"
-                          ? "🎉 You unlocked FREE Delivery!"
-                          : "🎉 আপনি ফ্রি ডেলিভারি আনলক করেছেন!"
-                        : lang === "en"
-                          ? `Add ${formatTaka(freeDeliveryThreshold - subtotal, lang)} more for FREE Delivery`
-                          : `আর ${formatTaka(freeDeliveryThreshold - subtotal, lang)} যোগ করলেই ফ্রি ডেলিভারি`}
-                    </span>
-                    <span className="text-[11px] font-extrabold text-primary">
-                      {subtotal >= freeDeliveryThreshold
-                        ? lang === "en"
-                          ? `${formatTaka(baseDeliveryFee, lang)} Saved`
-                          : `${formatTaka(baseDeliveryFee, lang)} মওকুফ`
-                        : `${freeProgress}%`}
-                    </span>
+                {freeDeliveryEnabled && (
+                  <div className="rounded-xl border border-primary/20 bg-card p-3.5">
+                    <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
+                      <span className="flex items-center gap-1.5">
+                        {subtotal >= freeDeliveryThreshold ? (
+                          <PartyPopper className="size-4 text-primary" />
+                        ) : (
+                          <Truck className="size-4 text-primary" />
+                        )}
+                        {subtotal >= freeDeliveryThreshold
+                          ? lang === "en"
+                            ? "You unlocked free delivery"
+                            : "আপনি ফ্রি ডেলিভারি আনলক করেছেন"
+                          : lang === "en"
+                            ? `Add ${formatTaka(freeDeliveryThreshold - subtotal, lang)} more for free delivery`
+                            : `আর ${formatTaka(freeDeliveryThreshold - subtotal, lang)} যোগ করলেই ফ্রি ডেলিভারি`}
+                      </span>
+                      <span className="text-[11px] font-extrabold text-primary">
+                        {subtotal >= freeDeliveryThreshold
+                          ? lang === "en"
+                            ? `${formatTaka(baseDeliveryFee, lang)} saved`
+                            : `${formatTaka(baseDeliveryFee, lang)} মওকুফ`
+                          : `${freeProgress}%`}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-300"
+                        style={{ width: `${freeProgress}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary transition-all duration-300"
-                      style={{ width: `${freeProgress}%` }}
-                    />
-                  </div>
-                </div>
+                )}
 
-                {/* ETA card */}
                 <div className="flex items-center gap-3.5 rounded-xl border bg-card p-3.5">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
                     <Timer className="size-5 text-primary" />
@@ -111,8 +133,8 @@ export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOpt
                   <div>
                     <h4 className="text-xs font-extrabold">
                       {lang === "en"
-                        ? "Delivery in 8–12 minutes"
-                        : "৮-১২ মিনিটের মধ্যে ডেলিভারি"}
+                        ? `Delivery in ${etaLow}–${etaHigh} minutes`
+                        : `${etaLow}–${etaHigh} মিনিটের মধ্যে ডেলিভারি`}
                     </h4>
                     <p className="mt-0.5 text-[10px] font-bold text-muted-foreground">
                       {lang === "en"
@@ -122,7 +144,6 @@ export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOpt
                   </div>
                 </div>
 
-                {/* Items */}
                 <div className="space-y-4 rounded-xl border bg-card p-4">
                   {items.map((item, index) => {
                     const price = item.product.discountPrice ?? item.product.price;
@@ -133,12 +154,14 @@ export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOpt
                           <div className="relative size-14 shrink-0 overflow-hidden rounded-lg border bg-muted">
                             <SmartImage
                               src={item.product.image}
-                              alt={lang === "en" ? item.product.nameEn : item.product.nameBn}
+                              alt={
+                                lang === "en" ? item.product.nameEn : item.product.nameBn
+                              }
                               className="object-cover"
                               sizes="56px"
                             />
                           </div>
-                          <div className="min-w-0 flex-grow">
+                          <div className="min-w-0 grow">
                             <h4 className="text-xs leading-snug font-extrabold">
                               {lang === "en" ? item.product.nameEn : item.product.nameBn}
                             </h4>
@@ -178,7 +201,6 @@ export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOpt
                   })}
                 </div>
 
-                {/* Bill details */}
                 <div className="space-y-3 rounded-xl border bg-card p-4">
                   <h4 className="text-[10px] font-extrabold tracking-wider text-muted-foreground uppercase">
                     {lang === "en" ? "Bill details" : "বিল বিবরণী"}
@@ -203,7 +225,9 @@ export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOpt
                           </Badge>
                         </span>
                       ) : (
-                        <span className="font-black">{formatTaka(deliveryFee, lang)}</span>
+                        <span className="font-black">
+                          {formatTaka(deliveryFee, lang)}
+                        </span>
                       )}
                     </div>
                     <Separator />
@@ -214,7 +238,6 @@ export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOpt
                   </div>
                 </div>
 
-                {/* Cancellation policy */}
                 <div className="rounded-xl border bg-card p-4">
                   <Badge variant="secondary" className="mb-2 text-[10px] uppercase">
                     {lang === "en" ? "Cancellation Policy" : "অর্ডার বাতিলকরণ নীতিমালা"}
@@ -248,11 +271,7 @@ export function CartSheet({ paymentOptions }: { paymentOptions: PublicPaymentOpt
         </SheetContent>
       </Sheet>
 
-      <CheckoutDialog
-        open={checkoutOpen}
-        onOpenChange={setCheckoutOpen}
-        paymentOptions={paymentOptions}
-      />
+      <CheckoutDialog open={checkoutOpen} onOpenChange={setCheckoutOpen} />
     </>
   );
 }

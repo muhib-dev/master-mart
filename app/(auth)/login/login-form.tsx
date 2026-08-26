@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Lock } from "lucide-react";
+import { ArrowLeft, Loader2, Lock } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { toast } from "sonner";
@@ -102,7 +102,9 @@ function LoginFormInner() {
               Sign in
             </Button>
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/">← Back to the store</Link>
+              <Link href="/">
+                <ArrowLeft /> Back to the store
+              </Link>
             </Button>
           </FieldGroup>
         </form>

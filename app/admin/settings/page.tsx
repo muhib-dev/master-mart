@@ -1,63 +1,44 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageHeader } from "@/modules/admin";
 import {
-  BkashSettingsForm,
   ChatSettingsForm,
-  DeliverySettingsForm,
-  getBkashSettings,
+  CommerceSettingsForm,
   getChatSupportSettingsAdmin,
-  getDeliverySettings,
+  getCommerceSettingsAdmin,
 } from "@/modules/settings";
 
 export const metadata = { title: "Settings" };
 
 export default async function AdminSettingsPage() {
-  const [bkash, delivery, chat] = await Promise.all([
-    getBkashSettings(),
-    getDeliverySettings(),
+  const [commerce, chat] = await Promise.all([
+    getCommerceSettingsAdmin(),
     getChatSupportSettingsAdmin(),
   ]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-black">Settings</h1>
-        <p className="text-sm text-muted-foreground">
-          Payment gateways, courier services and customer chat support.
-        </p>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Delivery pricing and customer chat support."
+      />
 
-      <Tabs defaultValue="payments">
+      <Tabs defaultValue="delivery">
         <TabsList>
-          <TabsTrigger value="payments">Payments</TabsTrigger>
-          <TabsTrigger value="courier">Courier</TabsTrigger>
+          <TabsTrigger value="delivery">Delivery and pricing</TabsTrigger>
           <TabsTrigger value="chat">Chat support</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="payments">
+        <TabsContent value="delivery">
           <Card>
             <CardHeader>
-              <CardTitle>bKash merchant & payment methods</CardTitle>
+              <CardTitle>Delivery and pricing</CardTitle>
               <CardDescription>
-                Controls which payment methods the storefront checkout offers.
+                Controls the cart banner, header promo, and the fee charged at checkout.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <BkashSettingsForm initial={bkash} />
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="courier">
-          <Card>
-            <CardHeader>
-              <CardTitle>Courier service</CardTitle>
-              <CardDescription>
-                Steadfast / Pathao credentials used when dispatching orders.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <DeliverySettingsForm initial={delivery} />
+              <CommerceSettingsForm initial={commerce} />
             </CardContent>
           </Card>
         </TabsContent>

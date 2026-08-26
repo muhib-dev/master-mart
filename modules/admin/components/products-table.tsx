@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,16 @@ import {
 } from "@/components/ui/table";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   CATEGORIES,
   deleteProduct,
   fetchProducts,
@@ -34,6 +44,7 @@ export function ProductsTable() {
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Product | null>(null);
   const debouncedSearch = useDebounce(search, 300);
 
   const params = { page, limit: 10, search: debouncedSearch };
@@ -156,7 +167,12 @@ export function ProductsTable() {
                         {product.stock}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-xs">⭐ {product.rating}</TableCell>
+                    <TableCell>
+                      <span className="inline-flex items-center gap-1 text-xs">
+                        <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                        {product.rating}
+                      </span>
+                    </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <Button
@@ -176,11 +192,7 @@ export function ProductsTable() {
                           size="icon"
                           className="size-8 text-destructive hover:text-destructive"
                           disabled={isDeleting}
-                          onClick={() => {
-                            if (window.confirm(`Delete "${product.nameEn}"?`)) {
-                              remove(product._id);
-                            }
-                          }}
+                          onClick={() => setPendingDelete(product)}
                           aria-label={`Delete ${product.nameEn}`}
                         >
                           {isDeleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
@@ -196,7 +208,7 @@ export function ProductsTable() {
           {data && data.totalPages > 1 && (
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">
-                Page {data.page} of {data.totalPages} · {data.totalDocs} products
+                Page {data.page} of {data.totalPages} ({data.totalDocs} products)
               </span>
               <div className="flex gap-2">
                 <Button
@@ -222,6 +234,35 @@ export function ProductsTable() {
       )}
 
       <ProductFormDialog open={formOpen} onOpenChange={setFormOpen} product={editing} />
+
+      <AlertDialog
+        open={pendingDelete != null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this product?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingDelete
+                ? `"${pendingDelete.nameEn}" will be removed from the catalog.`
+                : "This product will be removed from the catalog."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (pendingDelete) remove(pendingDelete._id);
+                setPendingDelete(null);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

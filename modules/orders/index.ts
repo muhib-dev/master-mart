@@ -9,5 +9,3 @@ export * from "./types/order.types";
 export { CartProvider, useCart } from "./hooks/use-cart";
 export { CartSheet } from "./components/cart-sheet";
 export { CheckoutDialog } from "./components/checkout-dialog";
-export { OrderTracker } from "./components/order-tracker";
-export { ActiveOrdersStrip } from "./components/active-orders-strip";

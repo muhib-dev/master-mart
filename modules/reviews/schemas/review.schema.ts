@@ -9,3 +9,7 @@ export const createReviewSchema = z.object({
 });
 
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
+
+export const moderateReviewSchema = z.object({
+  status: z.enum(["pending", "approved"]),
+});

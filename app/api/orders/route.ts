@@ -6,8 +6,7 @@ const STATUSES: OrderStatus[] = ["placed", "preparing", "on_the_way", "delivered
 export async function GET(request: Request) {
   try {
     // getOrders() calls requireRole("admin") internally — the full order list
-    // (names, phones, addresses) is admin data. Public tracking uses
-    // /api/orders/[orderCode] instead.
+    // (names, phones, addresses) is admin data.
     const sp = new URL(request.url).searchParams;
     const statusParam = sp.get("status");
     const result = await getOrders({

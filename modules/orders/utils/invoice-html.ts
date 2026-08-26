@@ -64,7 +64,6 @@ export function buildPrintableInvoice(order: Order): string {
     <div class="header-row">
       <div>
         <h1 class="brand-logo">
-          <span class="cart-icon">🛒</span>
           <span>Master<span class="mart-highlight">Mart</span></span>
         </h1>
         <p style="margin: 6px 0 0 0; color: #64748b; font-size: 13px; font-weight: 600;">
@@ -121,16 +120,6 @@ export function buildPrintableInvoice(order: Order): string {
         <span style="font-size: 19px; color: #FF8A00; font-weight: bold;">Grand Total: ${tk}${order.total}</span>
       </div>
     </div>
-
-    ${
-      order.courierTrackingId
-        ? `
-    <div style="background-color: #FFF3E5; border: 1px solid #FFE1BB; border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-bottom: 20px;">
-      <div><strong style="color: #B85B00;">📦 Dispatch Provider:</strong> Steadfast Courier Service</div>
-      <div><strong>Tracking ID:</strong> <span style="font-family: monospace; background: white; padding: 4px 8px; border-radius: 6px; border: 1px solid #FFC588; font-weight: bold; color: #B85B00;">${escapeHtml(order.courierTrackingId)}</span></div>
-    </div>`
-        : ""
-    }
 
     <div class="print-btn-bar">
       <button onclick="window.print()" class="btn-print">⎙ Print Invoice</button>

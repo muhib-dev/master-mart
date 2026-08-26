@@ -15,7 +15,15 @@ export const auth = betterAuth({
   database: mongodbAdapter(client.db()),
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
-  emailAndPassword: { enabled: true },
+  emailAndPassword: { enabled: true, disableSignUp: true },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+    customRules: {
+      "/sign-in/email": { window: 10, max: 5 },
+    },
+  },
   user: {
     additionalFields: {
       // input: false => can never be set from a signup payload.

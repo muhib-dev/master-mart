@@ -9,11 +9,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { siteConfig } from "@/core/config";
 import type { Product } from "@/modules/products/types/product.types";
+import type { CommerceSettings } from "@/modules/settings/types/setting.types";
 
 const STORAGE_KEY = "master_mart_cart";
-const MY_ORDERS_KEY = "master_mart_my_order_codes";
 
 export type CartItem = {
   product: Product;
@@ -32,11 +31,7 @@ type CartContextValue = {
   subtotal: number;
   deliveryFee: number;
   total: number;
-  freeDeliveryThreshold: number;
-  baseDeliveryFee: number;
-  myOrderCodes: string[];
-  rememberOrder: (orderCode: string) => void;
-  forgetOrder: (orderCode: string) => void;
+  commerce: CommerceSettings;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -44,26 +39,25 @@ const CartContext = createContext<CartContextValue | null>(null);
 /**
  * Cart state is CLIENT-ONLY (localStorage + context) — deliberately no cookie,
  * so reading it can never drag a public route into dynamic rendering.
+ * Delivery pricing is baked in from the public layout at build/revalidate time.
  */
-export function CartProvider({ children }: { children: ReactNode }) {
+export function CartProvider({
+  children,
+  commerce,
+}: {
+  children: ReactNode;
+  commerce: CommerceSettings;
+}) {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [myOrderCodes, setMyOrderCodes] = useState<string[]>([]);
   const [isOpen, setOpen] = useState(false);
 
   useEffect(() => {
-    // One-time hydration from localStorage after mount — the cart is
-    // client-only by design so public routes stay static.
     try {
       const cached = window.localStorage.getItem(STORAGE_KEY);
       if (cached) {
         const parsed = JSON.parse(cached);
         // eslint-disable-next-line react-hooks/set-state-in-effect
         if (Array.isArray(parsed)) setItems(parsed);
-      }
-      const codes = window.localStorage.getItem(MY_ORDERS_KEY);
-      if (codes) {
-        const parsed = JSON.parse(codes);
-        if (Array.isArray(parsed)) setMyOrderCodes(parsed);
       }
     } catch {
       // storage unavailable — start empty
@@ -117,39 +111,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items]
   );
 
-  const rememberOrder = useCallback((orderCode: string) => {
-    setMyOrderCodes((prev) => {
-      const next = prev.includes(orderCode) ? prev : [orderCode, ...prev].slice(0, 20);
-      try {
-        window.localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
-
-  const forgetOrder = useCallback((orderCode: string) => {
-    setMyOrderCodes((prev) => {
-      const next = prev.filter((c) => c !== orderCode);
-      try {
-        window.localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
-
-  const { deliveryFee: baseDeliveryFee, freeDeliveryThreshold } = siteConfig.commerce;
-
   const value = useMemo<CartContextValue>(() => {
     const subtotal = items.reduce(
       (sum, i) => sum + (i.product.discountPrice ?? i.product.price) * i.quantity,
       0
     );
     const deliveryFee =
-      subtotal > 0 ? (subtotal >= freeDeliveryThreshold ? 0 : baseDeliveryFee) : 0;
+      subtotal > 0
+        ? commerce.freeDeliveryEnabled && subtotal >= commerce.freeDeliveryThreshold
+          ? 0
+          : commerce.deliveryFee
+        : 0;
     return {
       items,
       isOpen,
@@ -162,11 +134,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       subtotal,
       deliveryFee,
       total: subtotal + deliveryFee,
-      freeDeliveryThreshold,
-      baseDeliveryFee,
-      myOrderCodes,
-      rememberOrder,
-      forgetOrder,
+      commerce,
     };
   }, [
     items,
@@ -175,11 +143,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     removeFromCart,
     clearCart,
     getQuantity,
-    baseDeliveryFee,
-    freeDeliveryThreshold,
-    myOrderCodes,
-    rememberOrder,
-    forgetOrder,
+    commerce,
   ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, FileText, Loader2, Search } from "lucide-react";
-import Link from "next/link";
+import { ArrowRight, FileText, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,7 +33,10 @@ import {
 } from "@/modules/orders";
 import { formatTaka } from "@/utils/format-currency";
 
-const STATUS_META: Record<OrderStatus, { label: string; variant: "secondary" | "warning" | "default" | "success" }> = {
+const STATUS_META: Record<
+  OrderStatus,
+  { label: string; variant: "secondary" | "warning" | "default" | "success" }
+> = {
   placed: { label: "Placed", variant: "secondary" },
   preparing: { label: "Preparing", variant: "warning" },
   on_the_way: { label: "On the way", variant: "default" },
@@ -64,9 +66,10 @@ export function OrdersTable() {
 
   const { data, isPending } = useQuery({
     queryKey: orderKeys.list(params),
-    queryFn: () => fetchOrders(params), // Route Handler, NOT the server action
+    queryFn: () => fetchOrders(params),
     placeholderData: keepPreviousData,
-    refetchInterval: 5000, // live order feed
+    refetchInterval: 20_000,
+    refetchIntervalInBackground: false,
   });
 
   const { mutate: advance, isPending: isAdvancing } = useMutation({
@@ -76,9 +79,7 @@ export function OrdersTable() {
       if (!result.success) return toast.error(result.error);
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
       toast.success(
-        result.data.status === "on_the_way"
-          ? `Courier dispatched — ${result.data.courierTrackingId}`
-          : `Order ${result.data.orderCode} → ${STATUS_META[result.data.status].label}`
+        `Order ${result.data.orderCode} is now ${STATUS_META[result.data.status].label}`
       );
     },
     onError: () => toast.error("Something went wrong"),
@@ -171,9 +172,7 @@ export function OrdersTable() {
                         {formatTaka(order.total)}
                       </TableCell>
                       <TableCell>
-                        <span className="text-[11px] font-bold uppercase">
-                          {order.paymentMethod}
-                        </span>
+                        <span className="text-[11px] font-bold uppercase">COD</span>
                         <span
                           className={`block text-[10px] font-bold ${
                             order.paymentStatus === "success"
@@ -188,11 +187,6 @@ export function OrdersTable() {
                         <Badge variant={STATUS_META[order.status].variant}>
                           {STATUS_META[order.status].label}
                         </Badge>
-                        {order.courierTrackingId && (
-                          <span className="mt-1 block font-mono text-[10px] text-muted-foreground">
-                            {order.courierTrackingId}
-                          </span>
-                        )}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1.5">
@@ -206,11 +200,6 @@ export function OrdersTable() {
                               <FileText />
                             </a>
                           </Button>
-                          <Button variant="ghost" size="icon" className="size-8" asChild>
-                            <Link href={`/track/${order.orderCode}`} title="Tracking page">
-                              <ExternalLink />
-                            </Link>
-                          </Button>
                           {next && (
                             <Button
                               size="sm"
@@ -218,7 +207,8 @@ export function OrdersTable() {
                               onClick={() => advance({ order, status: next })}
                             >
                               {isAdvancing && <Loader2 className="animate-spin" />}
-                              → {STATUS_META[next].label}
+                              {STATUS_META[next].label}
+                              <ArrowRight />
                             </Button>
                           )}
                         </div>
@@ -233,7 +223,7 @@ export function OrdersTable() {
           {data && data.totalPages > 1 && (
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">
-                Page {data.page} of {data.totalPages} · {data.totalDocs} orders
+                Page {data.page} of {data.totalPages} ({data.totalDocs} orders)
               </span>
               <div className="flex gap-2">
                 <Button

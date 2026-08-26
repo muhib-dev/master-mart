@@ -128,9 +128,11 @@ export function ProductFormDialog({ open, onOpenChange, product }: ProductFormDi
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image: base64 }),
       });
-      if (!res.ok) throw new Error(await res.text());
-      const data = (await res.json()) as { url: string };
-      form.setValue("image", data.url, { shouldValidate: true, shouldDirty: true });
+      const payload = (await res.json().catch(() => null)) as { url?: string; error?: string } | null;
+      if (!res.ok || !payload?.url) {
+        throw new Error(payload?.error || "Image upload failed");
+      }
+      form.setValue("image", payload.url, { shouldValidate: true, shouldDirty: true });
       toast.success("Image ready");
     } catch {
       toast.error("Image upload failed");

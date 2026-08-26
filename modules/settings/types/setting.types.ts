@@ -1,11 +1,12 @@
 /**
  * Settings are split on a hard security boundary:
  *
- *  - PUBLIC settings (chat support) render on the storefront and may be
- *    returned to any client.
- *  - SECRET settings (payment + courier credentials) are admin-only and must
- *    NEVER be returned to a non-admin caller or rendered on the storefront.
+ *  - PUBLIC settings (chat support, commerce pricing) render on the storefront
+ *    and may be returned to any client.
+ *  - SECRET settings must NEVER be returned to a non-admin caller.
  */
+
+import { siteConfig } from "@/core/config";
 
 export type ChatSupportSettings = {
   activePlatform: "facebook" | "whatsapp" | "both" | "none";
@@ -14,36 +15,16 @@ export type ChatSupportSettings = {
   whatsappMessage: string;
 };
 
-export type BkashSettings = {
-  appKey: string;
-  secretKey: string;
-  username: string;
-  password: string;
-  isEnabled: boolean;
-  isCoDEnabled: boolean;
-};
-
-export type DeliverySettings = {
-  activeService: "pathao" | "steadfast" | "none";
-  pathaoStoreId: string;
-  pathaoClientId: string;
-  pathaoClientSecret: string;
-  pathaoUsername: string;
-  pathaoPassword: string;
-  steadfastApiKey: string;
-  steadfastSecretKey: string;
-};
-
-/** The subset of payment config the storefront checkout is allowed to know. */
-export type PublicPaymentOptions = {
-  isBkashEnabled: boolean;
-  isCoDEnabled: boolean;
+export type CommerceSettings = {
+  deliveryFee: number;
+  freeDeliveryEnabled: boolean;
+  freeDeliveryThreshold: number;
+  etaMinutes: number;
 };
 
 export const SETTING_KEYS = {
   chatSupport: "chat_support",
-  bkashMerchant: "bkash_merchant",
-  deliveryService: "delivery_service",
+  commerce: "commerce",
 } as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
@@ -55,22 +36,9 @@ export const DEFAULT_CHAT_SUPPORT: ChatSupportSettings = {
   whatsappMessage: "",
 };
 
-export const DEFAULT_BKASH: BkashSettings = {
-  appKey: "",
-  secretKey: "",
-  username: "",
-  password: "",
-  isEnabled: false,
-  isCoDEnabled: true,
-};
-
-export const DEFAULT_DELIVERY: DeliverySettings = {
-  activeService: "none",
-  pathaoStoreId: "",
-  pathaoClientId: "",
-  pathaoClientSecret: "",
-  pathaoUsername: "",
-  pathaoPassword: "",
-  steadfastApiKey: "",
-  steadfastSecretKey: "",
+export const DEFAULT_COMMERCE: CommerceSettings = {
+  deliveryFee: siteConfig.commerce.deliveryFee,
+  freeDeliveryEnabled: true,
+  freeDeliveryThreshold: siteConfig.commerce.freeDeliveryThreshold,
+  etaMinutes: siteConfig.commerce.defaultEtaMinutes,
 };

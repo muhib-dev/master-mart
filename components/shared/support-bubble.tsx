@@ -1,5 +1,6 @@
 "use client";
 
+import { MessageCircle } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import type { ChatSupportSettings } from "@/modules/settings/types/setting.types";
 
@@ -45,7 +46,10 @@ export function SupportBubble({ settings }: { settings: ChatSupportSettings }) {
   return (
     <div className="fixed right-6 bottom-6 z-40 flex flex-col items-end gap-2">
       <span className="mb-1 animate-bounce rounded-xl border bg-card px-3.5 py-2 text-[11px] font-extrabold shadow-lg">
-        {lang === "en" ? "👋 Chat with us!" : "👋 আমাদের সাথে চ্যাট করুন!"}
+        <span className="inline-flex items-center gap-1.5">
+          <MessageCircle className="size-3.5" />
+          {lang === "en" ? "Chat with us" : "আমাদের সাথে চ্যাট করুন"}
+        </span>
       </span>
       <div className="flex gap-3">
         {showFacebook && (

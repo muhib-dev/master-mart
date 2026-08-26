@@ -5,20 +5,13 @@ import { connectDB } from "@/core/db/connect";
 import { ok, fail, type ActionResult } from "@/core/types";
 import { requireRole } from "@/lib/auth-guards";
 import { SettingModel } from "../models/setting.model";
+import { chatSupportSchema, commerceSchema } from "../schemas/setting.schema";
 import {
-  bkashSchema,
-  chatSupportSchema,
-  deliverySchema,
-} from "../schemas/setting.schema";
-import {
-  DEFAULT_BKASH,
   DEFAULT_CHAT_SUPPORT,
-  DEFAULT_DELIVERY,
+  DEFAULT_COMMERCE,
   SETTING_KEYS,
-  type BkashSettings,
   type ChatSupportSettings,
-  type DeliverySettings,
-  type PublicPaymentOptions,
+  type CommerceSettings,
 } from "../types/setting.types";
 
 async function readSetting<T>(key: string, fallback: T): Promise<T> {
@@ -41,12 +34,9 @@ async function writeSetting(key: string, value: unknown): Promise<void> {
   );
 }
 
-// The chat bubble renders inside the public layout, so every prerendered
-// public page bakes it in. Invalidate them all when it changes.
 function revalidatePublicSurface() {
   revalidatePath("/");
   revalidatePath("/(public)/products/[slug]", "page");
-  revalidatePath("/(public)/track/[orderCode]", "page");
   revalidatePath("/admin/settings");
 }
 
@@ -57,27 +47,21 @@ export async function getChatSupportSettings(): Promise<ChatSupportSettings> {
   return readSetting(SETTING_KEYS.chatSupport, DEFAULT_CHAT_SUPPORT);
 }
 
-/** What checkout may know about payments — booleans only, never credentials. */
-export async function getPublicPaymentOptions(): Promise<PublicPaymentOptions> {
-  const bkash = await readSetting(SETTING_KEYS.bkashMerchant, DEFAULT_BKASH);
-  return { isBkashEnabled: bkash.isEnabled, isCoDEnabled: bkash.isCoDEnabled };
+/** Delivery fee, free-delivery threshold and ETA. No secrets. */
+export async function getCommerceSettings(): Promise<CommerceSettings> {
+  return readSetting(SETTING_KEYS.commerce, DEFAULT_COMMERCE);
 }
 
-// ── ADMIN reads (full payloads including credentials) ───────────────────────
-
-export async function getBkashSettings(): Promise<BkashSettings> {
-  await requireRole("admin");
-  return readSetting(SETTING_KEYS.bkashMerchant, DEFAULT_BKASH);
-}
-
-export async function getDeliverySettings(): Promise<DeliverySettings> {
-  await requireRole("admin");
-  return readSetting(SETTING_KEYS.deliveryService, DEFAULT_DELIVERY);
-}
+// ── ADMIN reads ─────────────────────────────────────────────────────────────
 
 export async function getChatSupportSettingsAdmin(): Promise<ChatSupportSettings> {
   await requireRole("admin");
   return readSetting(SETTING_KEYS.chatSupport, DEFAULT_CHAT_SUPPORT);
+}
+
+export async function getCommerceSettingsAdmin(): Promise<CommerceSettings> {
+  await requireRole("admin");
+  return readSetting(SETTING_KEYS.commerce, DEFAULT_COMMERCE);
 }
 
 // ── ADMIN mutations ─────────────────────────────────────────────────────────
@@ -96,28 +80,14 @@ export async function updateChatSupportSettings(
   }
 }
 
-export async function updateBkashSettings(
+export async function updateCommerceSettings(
   input: unknown
-): Promise<ActionResult<BkashSettings>> {
+): Promise<ActionResult<CommerceSettings>> {
   try {
     await requireRole("admin");
-    const data = bkashSchema.parse(input);
-    await writeSetting(SETTING_KEYS.bkashMerchant, data);
-    revalidatePublicSurface(); // checkout payment options may have changed
-    return ok(data);
-  } catch (error) {
-    return fail(error, "Failed to save bKash settings");
-  }
-}
-
-export async function updateDeliverySettings(
-  input: unknown
-): Promise<ActionResult<DeliverySettings>> {
-  try {
-    await requireRole("admin");
-    const data = deliverySchema.parse(input);
-    await writeSetting(SETTING_KEYS.deliveryService, data);
-    revalidatePath("/admin/settings");
+    const data = commerceSchema.parse(input);
+    await writeSetting(SETTING_KEYS.commerce, data);
+    revalidatePublicSurface();
     return ok(data);
   } catch (error) {
     return fail(error, "Failed to save delivery settings");

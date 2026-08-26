@@ -3,7 +3,7 @@ import * as z from "zod";
 /**
  * Server contract for placing an order. The client sends product REFERENCES
  * and quantities only — prices, totals and stock checks are computed on the
- * server (never trust a client-side total).
+ * server (never trust a client-side total). Payment is always cash on delivery.
  */
 export const placeOrderSchema = z.object({
   items: z
@@ -15,7 +15,7 @@ export const placeOrderSchema = z.object({
     )
     .min(1, "Cart is empty")
     .max(100),
-  paymentMethod: z.enum(["cod", "bkash", "nagad", "card"]),
+  paymentMethod: z.literal("cod").default("cod"),
   customerName: z.string().min(2).max(120),
   customerPhone: z.string().min(6).max(20),
   customerAddress: z.string().min(5).max(500),

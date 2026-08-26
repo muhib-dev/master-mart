@@ -83,7 +83,6 @@ Log into `/login` with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` you set in `.env`.
 ○ /login               static shell
 ● /products/[slug]     SSG via generateStaticParams
 ƒ /admin/**, /api/**   dynamic — session/API (expected)
-ƒ /track/[orderCode]   dynamic BY DESIGN — live data, client polls /api/orders/[code]
 ```
 
 Every product/order/review/settings mutation calls `revalidatePath` for each
@@ -95,18 +94,17 @@ updates without a restart. Test that loop after `yarn build && yarn start`,
 
 - **Cart & language are client-only** (localStorage + context, never cookies) so
   public routes stay static.
-- **Order tracking is server-driven.** The old app auto-simulated delivery in the
-  browser; now the admin pipeline (Placed → Preparing → On the way → Delivered)
-  is the source of truth, and `on_the_way` triggers the simulated Steadfast
-  dispatch. The tracker polls every 4 s.
-- **Orders are placed by product reference.** Prices, totals, delivery fee and
-  stock checks are computed server-side; the client can never set a price.
-- **Settings are split** — chat support is public; bKash/courier credentials are
-  admin-only and never reach the storefront (the old app sent them to every
-  browser).
-- **Payment gateways stay simulated** (sandbox dialog), same as before. The
-  bKash/SSLCommerz init endpoints were placeholders and can be added as real
-  integrations later inside `modules/orders`.
+- **Checkout is cash on delivery only.** Prices, totals, delivery fee and stock
+  checks are computed server-side; the client can never set a price or a
+  payment method.
+- **Delivery fee, free-delivery threshold and ETA** are admin settings. They are
+  baked into the static storefront at build/revalidate time; `placeOrder` re-reads
+  them on the server so the cart UI cannot undercharge.
+- **Reviews are moderated.** Guests can submit; they stay pending until an admin
+  approves them. Product ratings recompute only from approved reviews.
+- **Public signup is disabled.** The admin user is created by the seeder.
+  Guest checkout has no account. Auth, checkout and review writes are rate-limited
+  (in-memory; single replica).
 - **Emails**: order confirmation/status invoices via SMTP when `SMTP_*` is set,
   console log otherwise. Cloudinary uploads fall back to base64 data URLs when
   `CLOUDINARY_*` is unset.
