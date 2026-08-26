@@ -13,7 +13,8 @@ export const productFormSchema = z
       .optional(),
     unitEn: z.string().min(1, "Unit (EN) is required").max(50),
     unitBn: z.string().min(1, "Unit (BN) is required").max(50),
-    image: z.string().min(1, "Add a product image"),
+    /** Empty until Save; required then via pending file or existing URL. */
+    image: z.string(),
     stock: z.coerce.number<number>().int().min(0),
     isVeg: z.boolean(),
     descriptionEn: z.string().max(2000).optional(),

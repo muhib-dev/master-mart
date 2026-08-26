@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Loader2, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -65,8 +70,7 @@ export function ProductsTable() {
     onError: () => toast.error("Something went wrong"),
   });
 
-  const categoryName = (id: string) =>
-    CATEGORIES.find((c) => c.id === id)?.nameEn ?? id;
+  const categoryName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nameEn ?? id;
 
   return (
     <div className="space-y-4">
@@ -80,7 +84,7 @@ export function ProductsTable() {
               setPage(1);
             }}
             placeholder="Search products…"
-            className="pl-9"
+            className="pl-10"
           />
         </div>
         <Button
@@ -116,7 +120,10 @@ export function ProductsTable() {
               <TableBody>
                 {data?.docs.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                    <TableCell
+                      colSpan={6}
+                      className="py-10 text-center text-muted-foreground"
+                    >
                       No products found.
                     </TableCell>
                   </TableRow>
@@ -143,7 +150,9 @@ export function ProductsTable() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs">{categoryName(product.category)}</TableCell>
+                    <TableCell className="text-xs">
+                      {categoryName(product.category)}
+                    </TableCell>
                     <TableCell>
                       <span className="text-xs font-black">
                         {formatTaka(product.discountPrice ?? product.price)}
