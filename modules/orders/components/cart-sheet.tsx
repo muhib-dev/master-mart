@@ -70,7 +70,7 @@ export function CartSheet() {
                   : "কার্ট"}
             </span>
             {totalQuantity > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-brand text-[10px] font-black text-brand-foreground">
+              <span className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-background text-[10px] font-black text-primary shadow-sm ring-1 ring-primary/30">
                 {totalQuantity}
               </span>
             )}

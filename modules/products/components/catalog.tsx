@@ -126,7 +126,7 @@ export function Catalog({ products }: { products: Product[] }) {
         </Card>
 
         {/* Promise card */}
-        <Card className="hidden gap-2 border-primary/20 bg-linear-to-tr from-slate-900 to-slate-800 p-5 text-white lg:flex dark:from-slate-950 dark:to-slate-900">
+        <Card className="hidden gap-2 border-primary/20 bg-linear-to-tr from-stone-900 to-stone-800 p-5 text-white lg:flex dark:from-stone-950 dark:to-stone-900">
           <span className="w-fit rounded-md border border-primary/25 bg-primary/15 px-2.5 py-1 text-[10px] font-black tracking-wider text-primary uppercase">
             {lang === "en" ? "Master Mart Promise" : "মাস্টার মার্ট প্রতিশ্রুতি"}
           </span>
@@ -134,7 +134,7 @@ export function Catalog({ products }: { products: Product[] }) {
             <span className="size-1.5 animate-pulse rounded-full bg-primary" />
             {lang === "en" ? "Quality Refined" : "মানসম্পন্ন বাছায়ের নিশ্চয়তা"}
           </h4>
-          <p className="text-xs leading-relaxed text-slate-300">
+          <p className="text-xs leading-relaxed text-stone-300">
             {lang === "en"
               ? "If any of our vegetable or fruit produce turns bad, we will refund inside 1 hour, no questions asked!"
               : "আমাদের শাকসবজি বা মালের মান পছন্দ না হলে ১ ঘণ্টার মধ্যে রিটার্ন সুবিধা! কোনো প্রশ্ন করা হবে না।"}

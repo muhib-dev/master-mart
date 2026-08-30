@@ -25,6 +25,12 @@
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -41,69 +47,86 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.985 0.002 247.839);
-  --foreground: oklch(0.208 0.042 265.755);
+  --background: oklch(0.988 0.004 75);
+  --foreground: oklch(0.215 0.02 60);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.215 0.02 60);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.208 0.042 265.755);
-  /* Emerald — Master Mart's primary action color */
-  --primary: oklch(0.596 0.145 163.225);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.596 0.145 163.225);
-  /* Master Mart orange brand accent (logo highlight) */
-  --brand: oklch(0.75 0.17 65);
-  --brand-foreground: oklch(0.985 0 0);
-  --sidebar: oklch(0.985 0.002 247.839);
-  --sidebar-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-primary: oklch(0.596 0.145 163.225);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.596 0.145 163.225);
+  --popover-foreground: oklch(0.215 0.02 60);
+  /* Action orange — a darkened #e07300. Serves double duty as a fill under
+     white labels (4.7:1) and as `text-primary` on --background (4.6:1). */
+  --primary: oklch(0.57 0.152 52);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.965 0.01 75);
+  --secondary-foreground: oklch(0.24 0.022 60);
+  --muted: oklch(0.965 0.01 75);
+  --muted-foreground: oklch(0.552 0.028 60);
+  --accent: oklch(0.955 0.018 72);
+  --accent-foreground: oklch(0.24 0.022 60);
+  --destructive: oklch(0.577 0.23 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.918 0.012 72);
+  --input: oklch(0.918 0.012 72);
+  --ring: oklch(0.669 0.166 54.6);
+  /* Master Mart brand orange — the exact hex, not an oklch approximation of it */
+  --brand: #e07300;
+  /* Dark ink, not white — white on #e07300 is only 3.2:1, this is 5.7:1 */
+  --brand-foreground: oklch(0.2 0.03 55);
+  /* Teal — the complement of the brand orange, used for info accents.
+     Kept dark enough to pass AA as text, same as --primary. */
+  --info: oklch(0.54 0.1 195);
+  --info-foreground: oklch(0.99 0 0);
+  --success: oklch(0.54 0.12 150);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.76 0.15 92);
+  --warning-foreground: oklch(0.24 0.03 70);
+  --sidebar: oklch(0.978 0.006 75);
+  --sidebar-foreground: oklch(0.215 0.02 60);
+  --sidebar-primary: oklch(0.57 0.152 52);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.955 0.018 72);
+  --sidebar-accent-foreground: oklch(0.24 0.022 60);
+  --sidebar-border: oklch(0.918 0.012 72);
+  --sidebar-ring: oklch(0.669 0.166 54.6);
 }
 
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.696 0.17 162.48);
-  --primary-foreground: oklch(0.129 0.042 264.695);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --background: oklch(0.165 0.012 60);
+  --foreground: oklch(0.965 0.006 75);
+  --card: oklch(0.215 0.014 62);
+  --card-foreground: oklch(0.965 0.006 75);
+  --popover: oklch(0.215 0.014 62);
+  --popover-foreground: oklch(0.965 0.006 75);
+  /* On dark the orange is lifted and carries dark text instead */
+  --primary: oklch(0.7 0.165 55);
+  --primary-foreground: oklch(0.18 0.02 60);
+  --secondary: oklch(0.285 0.016 62);
+  --secondary-foreground: oklch(0.965 0.006 75);
+  --muted: oklch(0.285 0.016 62);
+  --muted-foreground: oklch(0.712 0.024 70);
+  --accent: oklch(0.3 0.02 62);
+  --accent-foreground: oklch(0.965 0.006 75);
+  --destructive: oklch(0.704 0.191 22);
+  --destructive-foreground: oklch(0.18 0.02 60);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.696 0.17 162.48);
-  --brand: oklch(0.75 0.17 65);
-  --brand-foreground: oklch(0.129 0.042 264.695);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.696 0.17 162.48);
-  --sidebar-primary-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --ring: oklch(0.7 0.165 55);
+  --brand: oklch(0.72 0.165 56);
+  --brand-foreground: oklch(0.18 0.02 60);
+  --info: oklch(0.7 0.1 195);
+  --info-foreground: oklch(0.18 0.02 60);
+  --success: oklch(0.7 0.135 155);
+  --success-foreground: oklch(0.18 0.02 60);
+  --warning: oklch(0.8 0.145 92);
+  --warning-foreground: oklch(0.2 0.03 70);
+  --sidebar: oklch(0.215 0.014 62);
+  --sidebar-foreground: oklch(0.965 0.006 75);
+  --sidebar-primary: oklch(0.7 0.165 55);
+  --sidebar-primary-foreground: oklch(0.18 0.02 60);
+  --sidebar-accent: oklch(0.3 0.02 62);
+  --sidebar-accent-foreground: oklch(0.965 0.006 75);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.696 0.17 162.48);
+  --sidebar-ring: oklch(0.7 0.165 55);
 }
 
 @layer base {

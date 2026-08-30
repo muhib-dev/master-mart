@@ -47,7 +47,10 @@ export function ProductCard({
   return (
     <Card className="group relative gap-0 overflow-hidden p-3 transition-shadow hover:shadow-md">
       {hasDiscount && (
-        <Badge className="absolute top-2 left-2 z-10 bg-brand text-brand-foreground">
+        <Badge
+          variant="outline"
+          className="absolute top-2 left-2 z-10 border-primary bg-background text-primary shadow-sm"
+        >
           {discountPercent}% {dict.off}
         </Badge>
       )}

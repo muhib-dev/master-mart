@@ -61,7 +61,7 @@ export function ReviewSummary({
               <span className="w-8 font-semibold">{row.stars} star</span>
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-amber-400"
+                  className="h-full rounded-full bg-amber-400 dark:bg-amber-500"
                   style={{ width: `${total ? (row.count / total) * 100 : 0}%` }}
                 />
               </div>

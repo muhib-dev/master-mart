@@ -10,10 +10,10 @@ export function buildPrintableInvoice(order: Order): string {
   const itemsRows = order.items
     .map(
       (i) => `
-      <tr style="border-bottom: 1px solid #e2e8f0;">
+      <tr style="border-bottom: 1px solid #e7e2dc;">
         <td style="padding: 12px; font-weight: 500;">
           ${escapeHtml(i.nameEn)}<br/>
-          <small style="color: #64748b;">${escapeHtml(i.nameBn)}</small>
+          <small style="color: #78706a;">${escapeHtml(i.nameBn)}</small>
         </td>
         <td style="padding: 12px; text-align: center;">${tk}${i.price}</td>
         <td style="padding: 12px; text-align: center;">${i.quantity}</td>
@@ -28,23 +28,23 @@ export function buildPrintableInvoice(order: Order): string {
   <meta charset="UTF-8">
   <title>Invoice #${escapeHtml(order.orderCode)} | ${siteConfig.name}</title>
   <style>
-    body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 40px; }
-    .invoice-card { background: white; max-width: 800px; margin: 0 auto; border-radius: 16px; border: 1px solid #e2e8f0; padding: 40px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
-    .header-row { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #f1f5f9; padding-bottom: 30px; margin-bottom: 30px; }
-    .brand-logo { font-size: 28px; font-weight: 900; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 10px; }
-    .brand-logo .mart-highlight { color: #FF8A00; }
-    .brand-logo .cart-icon { background: #FF8A00; color: white; padding: 6px 10px; border-radius: 10px; font-size: 18px; }
-    .invoice-meta { text-align: right; font-size: 14px; color: #64748b; line-height: 1.5; }
-    .meta-title { font-size: 26px; font-weight: 800; color: #0f172a; margin: 0 0 8px 0; }
+    body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #fafaf9; color: #292524; margin: 0; padding: 40px; }
+    .invoice-card { background: white; max-width: 800px; margin: 0 auto; border-radius: 16px; border: 1px solid #e7e2dc; padding: 40px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #f5f2ef; padding-bottom: 30px; margin-bottom: 30px; }
+    .brand-logo { font-size: 28px; font-weight: 900; color: #1c1917; margin: 0; display: flex; align-items: center; gap: 10px; }
+    .brand-logo .mart-highlight { color: #e07300; }
+    .brand-logo .cart-icon { background: #e07300; color: white; padding: 6px 10px; border-radius: 10px; font-size: 18px; }
+    .invoice-meta { text-align: right; font-size: 14px; color: #78706a; line-height: 1.5; }
+    .meta-title { font-size: 26px; font-weight: 800; color: #1c1917; margin: 0 0 8px 0; }
     .billing-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px; font-size: 14px; }
-    .billing-box { background-color: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #f1f5f9; }
-    .billing-box h4 { margin: 0 0 10px 0; font-size: 15px; color: #0f172a; }
+    .billing-box { background-color: #fafaf9; padding: 20px; border-radius: 12px; border: 1px solid #f5f2ef; }
+    .billing-box h4 { margin: 0 0 10px 0; font-size: 15px; color: #1c1917; }
     .items-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 14px; }
-    .items-table th { background-color: #f8fafc; padding: 12px; text-align: left; font-weight: 700; border-bottom: 2px solid #e2e8f0; }
-    .invoice-summary { display: flex; justify-content: space-between; align-items: center; background-color: #f8fafc; padding: 24px; border-radius: 12px; margin-bottom: 30px; }
+    .items-table th { background-color: #fafaf9; padding: 12px; text-align: left; font-weight: 700; border-bottom: 2px solid #e7e2dc; }
+    .invoice-summary { display: flex; justify-content: space-between; align-items: center; background-color: #fafaf9; padding: 24px; border-radius: 12px; margin-bottom: 30px; }
     .summary-totals { text-align: right; font-size: 15px; line-height: 1.8; }
     .print-btn-bar { text-align: center; margin-top: 30px; }
-    .btn-print { background-color: #FF8A00; color: white; padding: 12px 32px; font-weight: bold; border-radius: 10px; border: none; font-size: 15px; cursor: pointer; }
+    .btn-print { background-color: #ba5700; color: white; padding: 12px 32px; font-weight: bold; border-radius: 10px; border: none; font-size: 15px; cursor: pointer; }
     @media print {
       body { background: white; padding: 0; }
       .invoice-card { box-shadow: none; border: none; padding: 0; }
@@ -59,7 +59,7 @@ export function buildPrintableInvoice(order: Order): string {
         <h1 class="brand-logo">
           <span>Master<span class="mart-highlight">Mart</span></span>
         </h1>
-        <p style="margin: 6px 0 0 0; color: #64748b; font-size: 13px; font-weight: 600;">
+        <p style="margin: 6px 0 0 0; color: #78706a; font-size: 13px; font-weight: 600;">
           ${siteConfig.tagline}, ${escapeHtml(siteConfig.contact.address)}
         </p>
       </div>
@@ -67,7 +67,7 @@ export function buildPrintableInvoice(order: Order): string {
         <div class="meta-title">INVOICE</div>
         Invoice ID: <strong>#${escapeHtml(order.orderCode)}</strong><br/>
         Date: <strong>${new Date(order.createdAtUtc).toLocaleString()}</strong><br/>
-        Payment: <strong style="color: ${order.paymentStatus === "success" ? "#16a34a" : "#ea580c"};">${order.paymentStatus.toUpperCase()}</strong>
+        Payment: <strong style="color: ${order.paymentStatus === "success" ? "#2f8247" : "#a16207"};">${order.paymentStatus.toUpperCase()}</strong>
       </div>
     </div>
 
@@ -102,7 +102,7 @@ export function buildPrintableInvoice(order: Order): string {
 
     <div class="invoice-summary">
       <div>
-        <p style="margin: 0; font-size: 13px; color: #64748b; max-width: 350px;">
+        <p style="margin: 0; font-size: 13px; color: #78706a; max-width: 350px;">
           * Thank you for ordering from ${siteConfig.name}. All items have been
           double-inspected for freshness and sealed properly for express dispatch.
         </p>
@@ -110,7 +110,7 @@ export function buildPrintableInvoice(order: Order): string {
       <div class="summary-totals">
         Subtotal: <strong>${tk}${order.subtotal}</strong><br/>
         Delivery Charge: <strong>${tk}${order.deliveryFee}</strong><br/>
-        <span style="font-size: 19px; color: #FF8A00; font-weight: bold;">Grand Total: ${tk}${order.total}</span>
+        <span style="font-size: 19px; color: #ba5700; font-weight: bold;">Grand Total: ${tk}${order.total}</span>
       </div>
     </div>
 

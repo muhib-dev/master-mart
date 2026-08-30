@@ -176,8 +176,8 @@ export function OrdersTable() {
                         <span
                           className={`block text-[10px] font-bold ${
                             order.paymentStatus === "success"
-                              ? "text-emerald-600"
-                              : "text-amber-600"
+                              ? "text-success"
+                              : "text-amber-600 dark:text-amber-400"
                           }`}
                         >
                           {order.paymentStatus}

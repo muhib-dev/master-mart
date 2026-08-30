@@ -17,37 +17,37 @@ export function StatsCards({ stats }: { stats: AdminStats }) {
       label: "Total revenue",
       value: formatTaka(stats.totalRevenue),
       icon: Banknote,
-      accent: "text-emerald-600 bg-emerald-500/10",
+      accent: "text-primary bg-primary/10",
     },
     {
       label: "Active orders",
       value: String(stats.activeOrders),
       icon: Bike,
-      accent: "text-sky-600 bg-sky-500/10",
+      accent: "text-info bg-info/10",
     },
     {
       label: "Delivered orders",
       value: `${stats.deliveredOrders} / ${stats.totalOrders}`,
       icon: PackageCheck,
-      accent: "text-violet-600 bg-violet-500/10",
+      accent: "text-success bg-success/10",
     },
     {
       label: "Products in catalog",
       value: String(stats.totalProducts),
       icon: ShoppingBasket,
-      accent: "text-amber-600 bg-amber-500/10",
+      accent: "text-amber-600 bg-amber-500/10 dark:text-amber-400",
     },
     {
       label: "Low stock (≤5)",
       value: String(stats.lowStockProducts),
       icon: TriangleAlert,
-      accent: "text-rose-600 bg-rose-500/10",
+      accent: "text-destructive bg-destructive/10",
     },
     {
       label: "Reviews pending",
       value: String(stats.pendingReviews),
       icon: MessageSquareText,
-      accent: "text-teal-600 bg-teal-500/10",
+      accent: "text-violet-600 bg-violet-500/10 dark:text-violet-400",
     },
   ];
 

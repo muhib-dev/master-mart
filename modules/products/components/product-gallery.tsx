@@ -18,7 +18,10 @@ export function ProductGallery({
   return (
     <div className="relative aspect-square overflow-hidden rounded-2xl border bg-muted lg:sticky lg:top-24">
       {discountPercent != null && discountPercent > 0 && (
-        <Badge className="absolute top-3 left-3 z-10 bg-brand text-brand-foreground">
+        <Badge
+          variant="outline"
+          className="absolute top-3 left-3 z-10 border-primary bg-background text-primary shadow-sm"
+        >
           {discountPercent}% {dict.off}
         </Badge>
       )}

@@ -183,7 +183,7 @@ export default async function ProductPage({
                 )}
               </div>
               {hasDiscount && (
-                <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                <p className="mt-1 text-sm font-semibold text-success">
                   Save {formatTaka(savings)} ({discountPercent}% off)
                 </p>
               )}
@@ -199,7 +199,7 @@ export default async function ProductPage({
                 Only {product.stock} left
               </p>
             ) : (
-              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+              <p className="text-sm font-medium text-success">
                 In stock
               </p>
             )}

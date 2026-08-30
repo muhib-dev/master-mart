@@ -40,7 +40,7 @@ export const siteConfig = {
 
   htmlLang: "bn",
   ogLocale: "bn_BD",
-  themeColor: "#059669",
+  themeColor: "#e07300",
 } as const;
 
 // Derive every format here. NEVER add format variants to the object above,

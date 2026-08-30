@@ -7,7 +7,7 @@ export function Hero() {
   const { lang } = useLanguage();
 
   return (
-    <section className="border-b bg-linear-to-r from-yellow-100 to-amber-50 px-4 py-6 dark:from-slate-950 dark:to-slate-900">
+    <section className="border-b bg-linear-to-r from-orange-100 to-amber-50 px-4 py-6 dark:from-orange-950/40 dark:to-background">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 md:flex-row md:px-8">
         <div className="max-w-xl text-left">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-extrabold tracking-wide text-primary uppercase">

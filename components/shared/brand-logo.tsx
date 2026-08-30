@@ -8,7 +8,7 @@ export function BrandLogo() {
 
   return (
     <Link href="/" className="group flex items-center gap-2.5 select-none">
-      <span className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-slate-900 text-white shadow-lg transition-all duration-300 group-hover:rotate-6 group-hover:scale-105">
+      <span className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-stone-900 text-white shadow-lg dark:bg-stone-800 transition-all duration-300 group-hover:rotate-6 group-hover:scale-105">
         <svg
           viewBox="0 0 100 100"
           className="size-6 fill-none text-brand"

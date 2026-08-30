@@ -25,7 +25,7 @@ export function Header({ commerce }: { commerce: CommerceSettings }) {
           {commerce.freeDeliveryEnabled && (
             <>
               <span className="hidden opacity-60 sm:inline">|</span>
-              <span className="flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-[10px] font-black tracking-wide text-brand-foreground uppercase">
+              <span className="flex items-center gap-1 rounded-full border border-primary-foreground/40 px-2 py-0.5 text-[10px] font-black tracking-wide text-primary-foreground uppercase">
                 <Gift className="size-3" />
                 {lang === "en"
                   ? `Free delivery on ${formatTaka(commerce.freeDeliveryThreshold, lang)}+`
